@@ -1,0 +1,9 @@
+{
+  "name": "nepas-management-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NEPAS Management System with server-side agent support",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

@@ -1,0 +1,26 @@
+NEPAS Approved Operational Protocol Summary
+
+This approved internal summary reflects the NEPAS workflow implemented in the system.
+
+1. Client Intake and Registration
+- Intake staff register the client using name, caregiver, contact telephone, county, facility, and village/ward/location.
+- The system assigns a NEPAS case ID automatically.
+- Screening at intake captures early concerns but does not trigger escalation by itself.
+
+2. Assessment and Triage
+- Assessment determines severity and the next clinical step.
+- High-Risk and Severe cases are prioritized on the dashboard.
+- Escalation is based on assessment, not screening alone.
+
+3. Referral Rules
+- Severe neurodevelopmental cases are referred to Neurowell Centre of Excellence in Nairobi.
+- The specialist for neurodevelopmental cases is Prof Susannah Leppanen.
+- Other medical conditions are referred to the relevant County Referral Hospital.
+
+4. Follow-Up and Intervention
+- Non-severe neurodevelopmental cases continue through intervention and follow-up within mapped Neurowell clinics and sub-county facilities.
+- Follow-up and appointments should be documented with timestamps and case ID.
+
+5. Reporting
+- Staff submit reports and assignments for approval.
+- Approved items remain approved and can move to archive according to system policy.

@@ -1,0 +1,19 @@
+ODPC and NEPAS Anonymization Working Guidance
+
+This internal working guidance is intended for NEPAS data handling and anonymization checks.
+
+1. Principle
+- Client-facing or shared narrative records should use the NEPAS case ID instead of full names.
+- Personally identifying details should be minimized in reports, assignments, free-text updates, and workflow notes.
+
+2. Restricted Identifiers
+- Full client names should not be copied into general staff reports or training uploads.
+- Telephone numbers should not be pasted into narrative sections unless explicitly required in the secure clinical record.
+
+3. Data Handling
+- Core Team and approved specialist users may access identifiable records where policy allows.
+- General workflow communication should reference the assigned case ID only.
+
+4. Agent Compliance Gate
+- The NEPAS agent should flag free-text entries that appear to expose client names or phone numbers.
+- If strict audit mode is enabled on the server, high-severity findings may block persistence until the entry is corrected.

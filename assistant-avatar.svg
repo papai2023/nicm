@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Assistant Avatar">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8fd3ff"/>
+      <stop offset="100%" stop-color="#3b82f6"/>
+    </linearGradient>
+    <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1f3558"/>
+      <stop offset="100%" stop-color="#0f2746"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="62" fill="url(#bg)"/>
+  <circle cx="64" cy="54" r="28" fill="#ffd8bf"/>
+  <path d="M36 54c0-18 12-30 28-30s28 12 28 30v8H36z" fill="url(#hair)"/>
+  <circle cx="54" cy="56" r="3" fill="#223b5f"/>
+  <circle cx="74" cy="56" r="3" fill="#223b5f"/>
+  <path d="M54 70c3 4 7 6 10 6s7-2 10-6" fill="none" stroke="#b55f5f" stroke-width="3" stroke-linecap="round"/>
+  <path d="M28 110c4-22 20-34 36-34s32 12 36 34" fill="#f8fbff" opacity="0.95"/>
+  <circle cx="64" cy="64" r="62" fill="none" stroke="#ffffff" stroke-width="4"/>
+</svg>

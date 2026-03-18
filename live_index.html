@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEPAS Management System</title>
+  <link rel="icon" type="image/png" href="nincms.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-bg"></div>
+
+  <main class="shell">
+    <section id="authSection" class="auth-card">
+      <div>
+        <p class="eyebrow">NEPAS</p>
+        <h1>Integrated Neurodivergence Case Management</h1>
+        <p class="muted">Staff sign in to manage client intake, assessments, escalation, follow-up and caregiver support services.</p>
+      </div>
+
+      <form id="loginForm" class="panel">
+        <h2>Staff Sign In</h2>
+        <div id="loginPrimaryFields">
+          <label>
+            Username
+            <input id="username" name="username" required autocomplete="username" />
+          </label>
+          <label>
+            Password
+            <input id="password" name="password" type="password" required autocomplete="current-password" />
+          </label>
+          <label class="inline-option">
+            <input id="showPassword" type="checkbox" />
+            <span>Show Password</span>
+          </label>
+          <div id="captchaWrap" class="captcha-wrap" hidden>
+            <label>
+              Security Check
+              <div class="captcha-row">
+                <span id="captchaQuestion" class="captcha-question"></span>
+                <button id="refreshCaptcha" class="btn ghost" type="button">Refresh</button>
+              </div>
+              <input id="captchaAnswer" name="captchaAnswer" placeholder="Enter captcha answer" />
+            </label>
+          </div>
+        </div>
+        <div id="twoFactorWrap" class="captcha-wrap" hidden>
+          <p class="muted">A 4-digit verification code was sent to your registered email.</p>
+          <label>
+            Email (2FA Verification)
+            <input id="twoFactorEmailInput" name="twoFactorEmailInput" type="email" autocomplete="email" placeholder="Enter registered email" />
+          </label>
+          <label>
+            Enter 2FA Code
+            <input id="twoFactorCode" name="twoFactorCode" inputmode="numeric" maxlength="4" placeholder="4-digit code" />
+          </label>
+          <div class="captcha-row">
+            <button id="verifyTwoFactorBtn" class="btn primary" type="button">Verify Code</button>
+            <button id="resendTwoFactorBtn" class="btn ghost" type="button">Resend Code</button>
+            <button id="cancelTwoFactorBtn" class="btn ghost" type="button">Cancel</button>
+          </div>
+        </div>
+        <button id="loginSubmitBtn" type="submit" class="btn primary">Sign In</button>
+        <div class="help-split">
+          <button id="loginHelpBtn" type="button" class="btn help">Help</button>
+          <div id="loginHelpMenu" class="help-menu panel" hidden>
+            <button type="button" class="btn ghost" data-help-contact="max">Maxwel</button>
+            <button type="button" class="btn ghost" data-help-contact="steve">Steve</button>
+          </div>
+        </div>
+        <p id="loginError" class="error" hidden>Invalid username or password.</p>
+        <p id="loginSuccess" class="success" hidden>Verification successful. Opening dashboard...</p>
+
+      </form>
+    </section>
+
+    <section id="appSection" hidden>
+      <section id="firstPasswordSection" class="panel" hidden>
+        <h3>Change Password</h3>
+        <p class="muted">For security, change your password before continuing.</p>
+        <form id="firstPasswordForm" class="form-grid">
+          <label>Current Password<input name="currentPassword" type="password" required /></label>
+          <label>New Password<input name="newPassword" type="password" minlength="6" required /></label>
+          <label class="full">Confirm New Password<input name="confirmPassword" type="password" minlength="6" required /></label>
+          <button type="submit" class="btn primary">Save New Password</button>
+        </form>
+      </section>
+
+      <section id="workspaceSection">
+      <header class="topbar panel">
+        <div class="brand-line">
+          <h2><span class="brand-title">NEPAS</span> <span class="brand-sep">-</span> Case Management Workspace</h2>
+        </div>
+        <div class="session">
+          <button id="notificationsBtn" class="btn icon-btn" type="button" aria-label="Notifications">
+            <span class="bell-icon">🔔</span>
+            <span id="notificationCount" class="notif-badge">0</span>
+          </button>
+          <div class="help-split">
+            <button id="dashboardHelpBtn" class="btn help-neutral" type="button">Help</button>
+            <div id="dashboardHelpMenu" class="help-menu panel" hidden>
+              <button type="button" class="btn ghost" data-help-contact="max">Maxwel</button>
+              <button type="button" class="btn ghost" data-help-contact="steve">Steve</button>
+            </div>
+          </div>
+          <div class="profile-wrap">
+            <div class="profile-meta">
+              <p id="sessionName"></p>
+              <p id="sessionRole" class="muted"></p>
+            </div>
+            <button id="profileToggle" class="btn icon-btn" type="button" aria-label="Profile menu">▾</button>
+            <div id="profileMenu" class="profile-menu panel" hidden>
+              <button id="logoutBtn" class="btn primary" type="button">Sign Out</button>
+            </div>
+          </div>
+          <div id="notificationsPanel" class="notifications panel" hidden>
+            <div class="notifications-head">
+              <strong>Notifications</strong>
+              <button id="markNotificationsRead" class="btn ghost" type="button">Mark All Read</button>
+            </div>
+            <div id="notificationsList" class="notifications-list"></div>
+          </div>
+        </div>
+      </header>
+
+      <section class="pipeline panel">
+        <h3>Operational Pipeline</h3>
+        <div class="flow-grid" id="flowGrid"></div>
+      </section>
+
+      <nav id="navTabs" class="tabs sidebar-nav" aria-label="Main navigation"></nav>
+
+      <section class="views">
+        <article id="view-dashboard" class="view panel"></article>
+
+        <article id="view-intake" class="view panel" hidden>
+          <h3>Client Identification & Onboarding</h3>
+          <form id="intakeForm" class="form-grid">
+            <label>Client Name<input name="clientName" required /></label>
+            <label>Date of Birth<input name="dateOfBirth" type="date" required /></label>
+            <label>Registration Date & Time<input name="registrationDateTime" type="datetime-local" required /></label>
+            <label>County
+              <select name="county" required>
+                <option value="">Select county</option>
+                <option>Busia County</option>
+                <option>Bungoma County</option>
+                <option>Transnzoia County</option>
+                <option>Kakamega County</option>
+                <option>Nandi County</option>
+                <option>Kisii County</option>
+                <option>Migori County</option>
+                <option>Kericho County</option>
+                <option>Bomet County</option>
+                <option>Nakuru County</option>
+                <option>Muranga County</option>
+                <option>Kiambu County</option>
+                <option>Nairobi County</option>
+                <option>Kajiado County</option>
+                <option>Machakos County</option>
+                <option>Kitui County</option>
+                <option>Makueni County</option>
+                <option>Taita Taveta County</option>
+                <option>Kwale County</option>
+                <option>Kilifi County</option>
+              </select>
+            </label>
+            <label>Village/Area/Location
+              <select name="location" id="intakeLocation" required>
+                <option value="">Select location</option>
+              </select>
+            </label>
+            <label>Source
+              <select name="source" required>
+                <option value="">Select source</option>
+                <option>Community</option>
+                <option>School</option>
+                <option>Health Facility</option>
+              </select>
+            </label>
+            <label>Caregiver Name<input name="caregiver" required /></label>
+            <label>Screening: Communication
+              <select name="screenComm" required>
+                <option value="">Select score</option>
+                <option value="0">0 - No concern</option>
+                <option value="1">1 - Mild concern</option>
+                <option value="2">2 - Moderate concern</option>
+                <option value="3">3 - High concern</option>
+              </select>
+            </label>
+            <label>Screening: Behavior/Safety
+              <select name="screenBehavior" required>
+                <option value="">Select score</option>
+                <option value="0">0 - No concern</option>
+                <option value="1">1 - Mild concern</option>
+                <option value="2">2 - Moderate concern</option>
+                <option value="3">3 - High concern</option>
+              </select>
+            </label>
+            <label>Screening: Daily Function
+              <select name="screenFunction" required>
+                <option value="">Select score</option>
+                <option value="0">0 - No concern</option>
+                <option value="1">1 - Mild concern</option>
+                <option value="2">2 - Moderate concern</option>
+                <option value="3">3 - High concern</option>
+              </select>
+            </label>
+            <label>Screening: Caregiver Distress
+              <select name="screenCaregiver" required>
+                <option value="">Select score</option>
+                <option value="0">0 - No concern</option>
+                <option value="1">1 - Mild concern</option>
+                <option value="2">2 - Moderate concern</option>
+                <option value="3">3 - High concern</option>
+              </select>
+            </label>
+            <label class="full">Notes<textarea name="notes" rows="3"></textarea></label>
+            <button type="submit" class="btn primary">Create Case</button>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Assigned ID</th>
+                  <th>Registered</th>
+                  <th>County</th>
+                  <th>Stage</th>
+                  <th>Severity</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="intakeTable"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article id="view-assessment" class="view panel" hidden>
+          <h3>Assessment & Severity Scoring</h3>
+          <form id="assessmentForm" class="form-grid">
+            <label>Case
+              <select name="caseId" id="assessmentCase" required></select>
+            </label>
+            <label>Assessment Clinical Score (1-9)
+              <input name="score" type="number" min="1" max="9" required />
+            </label>
+            <label>Assessment Screening: Communication
+              <select name="screenComm" required>
+                <option value="">Select score</option>
+                <option value="0">0 - No concern</option>
+                <option value="1">1 - Mild concern</option>
+                <option value="2">2 - Moderate concern</option>
+                <option value="3">3 - High concern</option>
+              </select>
+            </label>
+            <label>Assessment Screening: Behavior/Safety
+              <select name="screenBehavior" required>
+                <option value="">Select score</option>
+                <option value="0">0 - No concern</option>
+                <option value="1">1 - Mild concern</option>
+                <option value="2">2 - Moderate concern</option>
+                <option value="3">3 - High concern</option>
+              </select>
+            </label>
+            <label>Assessment Screening: Daily Function
+              <select name="screenFunction" required>
+                <option value="">Select score</option>
+                <option value="0">0 - No concern</option>
+                <option value="1">1 - Mild concern</option>
+                <option value="2">2 - Moderate concern</option>
+                <option value="3">3 - High concern</option>
+              </select>
+            </label>
+            <label class="full">Assessment Notes<textarea name="notes" rows="3" required></textarea></label>
+            <button type="submit" class="btn primary">Submit Assessment</button>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Assigned ID</th>
+                  <th>Score</th>
+                  <th>Severity</th>
+                  <th>Intervention</th>
+                  <th>Updated</th>
+                </tr>
+              </thead>
+              <tbody id="assessmentTable"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article id="view-intervention" class="view panel" hidden>
+          <h3>Intervention</h3>
+          <p class="muted">Record structured interventions after assessment. Move a case to follow-up when ready.</p>
+
+          <form id="interventionForm" class="form-grid">
+            <label>Case
+              <select name="caseId" id="interventionCase" required></select>
+            </label>
+            <label>Intervention Type
+              <select name="type" required>
+                <option value="">Select type</option>
+                <option>Structured Intervention</option>
+                <option>Caregiver Coaching</option>
+                <option>School Support / IEP</option>
+                <option>Speech & Language Support</option>
+                <option>Occupational Support</option>
+                <option>Behavioural Support</option>
+                <option>Parent Counselling</option>
+                <option>Other</option>
+              </select>
+            </label>
+            <label>Date
+              <input name="date" type="date" required />
+            </label>
+            <label>Next Stage
+              <select name="nextStage" required>
+                <option value="intervention">Stay in Intervention</option>
+                <option value="followup">Move to Follow-Up</option>
+              </select>
+            </label>
+            <label class="full">Intervention Notes<textarea name="notes" rows="3" placeholder="Optional"></textarea></label>
+            <button type="submit" class="btn primary">Record Intervention</button>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Assigned ID</th>
+                  <th>County</th>
+                  <th>Facility</th>
+                  <th>Contact</th>
+                  <th>Last Intervention</th>
+                  <th>Total</th>
+                  <th>Updated</th>
+                </tr>
+              </thead>
+              <tbody id="interventionTable"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article id="view-escalation" class="view panel" hidden>
+          <h3>Case Escalation & Review</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Assigned ID</th>
+                  <th>Severity</th>
+                  <th>Status</th>
+                  <th>Facility</th>
+                  <th>Escort Status</th>
+                  <th>Reviewer</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="escalationTable"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article id="view-referral" class="view panel" hidden>
+          <h3>Referral Tracking</h3>
+          <p class="muted">Track referral facility, escort timeline, and arrival/closure timestamps per referred client ID.</p>
+          <div id="referralSummary" class="kpi-grid"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Assigned ID</th>
+                  <th>Referral Facility</th>
+                  <th>Escort Status</th>
+                  <th>Arrival Timestamp</th>
+                  <th>Closure Timestamp</th>
+                  <th>Escort Status Timeline</th>
+                </tr>
+              </thead>
+              <tbody id="referralTrackingTable"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article id="view-followup" class="view panel" hidden>
+          <h3>Follow-Up</h3>
+
+          <h4>Appointments</h4>
+          <div id="appointmentSummary" class="kpi-grid"></div>
+          <form id="appointmentForm" class="form-grid">
+            <input type="hidden" name="appointmentId" />
+            <label>Case
+              <select name="caseId" id="appointmentCase" required></select>
+            </label>
+            <label>Due Date & Time
+              <input name="dueAt" type="datetime-local" required />
+            </label>
+            <label>Type
+              <select name="type" required>
+                <option value="followup">Follow-Up</option>
+                <option value="intervention">Intervention Check</option>
+                <option value="referral">Referral Check</option>
+              </select>
+            </label>
+            <label class="full">Notes<textarea name="notes" rows="2" placeholder="Optional"></textarea></label>
+            <button type="submit" class="btn primary">Schedule Appointment</button>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Assigned ID</th>
+                  <th>Type</th>
+                  <th>Due</th>
+                  <th>Status</th>
+                  <th>Assigned To</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="appointmentTable"></tbody>
+            </table>
+          </div>
+
+          <h4>Automated SMS Check-ins</h4>
+          <p class="muted">Demo mode: messages are queued and marked as sent in-app when due. (No external SMS gateway is called on GitHub Pages.)</p>
+          <div id="smsOutboxSummary" class="kpi-grid"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Assigned ID</th>
+                  <th>Telephone</th>
+                  <th>Scheduled</th>
+                  <th>Status</th>
+                  <th>Message</th>
+                </tr>
+              </thead>
+              <tbody id="smsOutboxTable"></tbody>
+            </table>
+          </div>
+
+          <hr class="sep" />
+          <form id="followupForm" class="form-grid">
+            <label>Case
+              <select name="caseId" id="followupCase" required></select>
+            </label>
+            <label>Outcome
+              <select name="outcome" required>
+                <option value="">Select outcome</option>
+                <option>Improving</option>
+                <option>Stable</option>
+                <option>Needs More Support</option>
+                <option>Closed</option>
+              </select>
+            </label>
+            <label class="full">Follow-up Notes<textarea name="notes" rows="3" required></textarea></label>
+            <button type="submit" class="btn primary">Record Follow-Up</button>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Assigned ID</th>
+                  <th>Last Outcome</th>
+                  <th>Follow-ups</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="followupTable"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article id="view-support" class="view panel" hidden>
+          <h3>Caregiver Welfare Support Services</h3>
+          <form id="supportForm" class="form-grid">
+            <label>Case
+              <select name="caseId" id="supportCase" required></select>
+            </label>
+            <label>Service
+              <select name="service" required>
+                <option value="">Select service</option>
+                <option>Training for Families</option>
+                <option>Counseling Services</option>
+                <option>Peer Support Groups</option>
+              </select>
+            </label>
+            <label>Date<input name="serviceDate" type="date" required /></label>
+            <label class="full">Service Notes<textarea name="notes" rows="3" required></textarea></label>
+            <button type="submit" class="btn primary">Add Service Entry</button>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Assigned ID</th>
+                  <th>Latest Service</th>
+                  <th>Total Services</th>
+                  <th>Updated</th>
+                </tr>
+              </thead>
+              <tbody id="supportTable"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article id="view-training" class="view panel" hidden>
+          <h3>Training Monitor</h3>
+          <p class="muted">Track ongoing and upcoming trainings. Trainer and Super Admin can post updates and materials.</p>
+
+          <div id="trainingSummary" class="kpi-grid"></div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                  <th>Location</th>
+                  <th>Audience</th>
+                  <th>Trainer</th>
+                </tr>
+              </thead>
+              <tbody id="trainingTable"></tbody>
+            </table>
+          </div>
+
+          <section id="trainerTools" hidden>
+            <h4>Trainer Session Updates (Prof Susannah)</h4>
+            <form id="trainingForm" class="form-grid">
+              <label>Training Title<input name="title" required /></label>
+              <label>Status
+                <select name="status" required>
+                  <option value="">Select status</option>
+                  <option>Upcoming</option>
+                  <option>Ongoing</option>
+                  <option>Completed</option>
+                </select>
+              </label>
+              <label>Date<input name="date" type="date" required /></label>
+              <label>Location<input name="location" required /></label>
+              <label>Audience<input name="audience" required /></label>
+              <label class="full">Notes<textarea name="notes" rows="3"></textarea></label>
+              <button type="submit" class="btn primary">Save Training Session</button>
+            </form>
+          </section>
+
+          <section id="adminTools" hidden>
+            <h4>Learning Materials & Training Updates (Maxwel)</h4>
+            <form id="materialForm" class="form-grid">
+              <label>Material Title<input name="title" required /></label>
+              <label>PDF File<input name="pdfFile" type="file" accept="application/pdf" required /></label>
+              <label class="full">Description<textarea name="description" rows="2"></textarea></label>
+              <button type="submit" class="btn primary">Publish Material</button>
+            </form>
+
+            <form id="trainingUpdateForm" class="form-grid">
+              <label class="full">Training Update<textarea name="message" rows="3" required></textarea></label>
+              <button type="submit" class="btn secondary">Post Update</button>
+            </form>
+          </section>
+
+          <h4>Learning Materials</h4>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Published</th>
+                  <th>Title</th>
+                  <th>File</th>
+                  <th>Expires</th>
+                  <th>By</th>
+                </tr>
+              </thead>
+              <tbody id="materialTable"></tbody>
+            </table>
+          </div>
+
+          <h4>Training Updates</h4>
+          <div id="trainingUpdates" class="stacked-list"></div>
+        </article>
+
+        <article id="view-intelligence" class="view panel" hidden></article>
+
+        <article id="view-reports" class="view panel" hidden>
+          <h3>Centralized Database & Reports</h3>
+          <div id="reportCards" class="kpi-grid"></div>
+          <h4>Severity Distribution</h4>
+          <div id="severityBars" class="bars"></div>
+          <nav id="adminFeatureMenu" class="tabs panel" hidden></nav>
+
+          <section id="adminStaffReportsSection">
+            <h4>Staff Reports</h4>
+            <button id="staffReportsSeeMore" class="btn ghost" type="button" hidden>See More</button>
+            <form id="staffReportForm" class="form-grid">
+              <label>Report Title<input name="title" required /></label>
+              <label>Category
+                <select name="category" required>
+                  <option value="">Select category</option>
+                  <option>Assessment</option>
+                  <option>Referral</option>
+                  <option>Caregiver Support</option>
+                  <option>Training</option>
+                  <option>General</option>
+                </select>
+              </label>
+              <label class="full">Report Details<textarea name="details" rows="3" required></textarea></label>
+              <button type="submit" class="btn primary">Submit Staff Report</button>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Report ID</th>
+                    <th>Title</th>
+                    <th>By</th>
+                    <th>Status</th>
+                    <th>Submitted</th>
+                    <th>Approved By</th>
+                    <th>Case</th>
+                    <th>File</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="staffReportTable"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="userAdminSection" hidden>
+            <h4>User Administration</h4>
+            <form id="passwordResetForm" class="form-grid">
+              <label>User
+                <select id="passwordResetUser" name="userId" required></select>
+              </label>
+              <label>New Password<input name="newPassword" type="password" minlength="6" required /></label>
+              <button type="submit" class="btn secondary">Reset Password</button>
+            </form>
+            <h4>2FA Email Directory</h4>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Staff</th>
+                    <th>Username</th>
+                    <th>2FA Email</th>
+                    <th>2FA Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="userEmailTable"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="adminActivitySection">
+            <h4>Recent Case Activity</h4>
+            <button id="activitySeeMore" class="btn ghost" type="button" hidden>See More</button>
+            <p id="activityRestrictedNote" class="muted" hidden>Only Maxwel Papai and Steve Wafula can view user activities.</p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Case ID</th>
+                    <th>Activity</th>
+                    <th>User</th>
+                  </tr>
+                </thead>
+                <tbody id="activityTable"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="adminAssignmentsSection">
+            <h4>Finished Assignments (PDF)</h4>
+            <form id="assignmentForm" class="form-grid">
+              <label>Assignment Title<input name="title" required /></label>
+              <label>Related Client ID<input name="caseId" placeholder="NEP-YYYY-XXXX" /></label>
+              <label class="full">PDF File<input name="pdfFile" type="file" accept="application/pdf" required /></label>
+              <label class="full">Notes<textarea name="notes" rows="2"></textarea></label>
+              <button type="submit" class="btn primary">Upload Assignment</button>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Assignment ID</th>
+                    <th>Title</th>
+                    <th>By</th>
+                    <th>Status</th>
+                    <th>Submitted</th>
+                    <th>Approved By</th>
+                    <th>File</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="assignmentTable"></tbody>
+              </table>
+            </div>
+          </section>
+        </article>
+
+        <article id="view-settings" class="view panel" hidden>
+          <h3>Settings</h3>
+          <div class="settings-shell">
+            <aside id="settingsMenu" class="settings-menu"></aside>
+            <section id="settingsContent" class="settings-content panel"></section>
+          </div>
+        </article>
+      </section>
+      </section>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <small>Copyright © This product belongs to Neurowell Foundation and Pasca Medical Foundation for NEPAS program</small>
+  </footer>
+
+  <button id="assistantFab" class="assistant-fab" type="button" aria-label="Open Assistant"></button>
+  <section id="assistantPanel" class="assistant-panel panel" hidden>
+    <header class="assistant-head">
+      <strong>NEPAS Assistant</strong>
+      <button id="assistantClose" class="btn ghost" type="button">Close</button>
+    </header>
+    <div id="assistantMessages" class="assistant-messages">
+      <div class="assistant-msg bot">Hello, I am the NEPAS Agent. I can draft stakeholder summaries, audit compliance, answer from approved NEPAS guidance, and automate workflows such as training scheduling.</div>
+    </div>
+    <form id="assistantForm" class="assistant-form">
+      <input id="assistantInput" name="assistantInput" placeholder="Ask the agent a NEPAS question or workflow task..." autocomplete="off" />
+      <button class="btn primary" type="submit">Send</button>
+    </form>
+  </section>
+
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
